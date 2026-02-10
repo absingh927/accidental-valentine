@@ -1,6 +1,5 @@
 :root {
     --bg: #cfead6;
-    /* pastel green */
     --card: #ffffff;
     --text: #14322a;
     --muted: #3b5a4f;
@@ -59,16 +58,22 @@ h1 {
     font-style: italic;
 }
 
+/* ---------- BUTTON ROW ---------- */
+
 .buttons {
     position: relative;
     height: 110px;
-    /* gives space for runaway "maybe" */
-    display: grid;
-    place-items: center;
+    display: flex;
+    justify-content: space-evenly;
+    align-items: center;
     gap: 12px;
+    padding: 0 12px;
 }
 
 .btn {
+    flex: 1;
+    max-width: 140px;
+    text-align: center;
     border: 0;
     border-radius: 14px;
     padding: 12px 18px;
@@ -104,11 +109,12 @@ h1 {
     background: #f3f6f5;
     color: #2f3f39;
     position: absolute;
-    /* so we can move it */
     left: 50%;
-    top: 68%;
+    top: 50%;
     transform: translate(-50%, -50%);
 }
+
+/* ---------- RESULT SECTION ---------- */
 
 .hidden {
     display: none;
@@ -137,6 +143,8 @@ h1 {
     margin: 6px auto 14px;
     display: block;
 }
+
+/* ---------- SLIDESHOW ---------- */
 
 .slideshow {
     width: 100%;
