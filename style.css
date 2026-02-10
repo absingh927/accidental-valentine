@@ -1,0 +1,171 @@
+:root {
+    --bg: #cfead6;
+    /* pastel green */
+    --card: #ffffff;
+    --text: #14322a;
+    --muted: #3b5a4f;
+    --shadow: 0 18px 60px rgba(0, 0, 0, 0.12);
+}
+
+* {
+    box-sizing: border-box;
+}
+
+body {
+    margin: 0;
+    font-family: ui-sans-serif, system-ui, -apple-system, Segoe UI, Roboto, Helvetica, Arial;
+    background: var(--bg);
+    color: var(--text);
+    min-height: 100vh;
+}
+
+.wrap {
+    min-height: 100vh;
+    display: grid;
+    place-items: center;
+    padding: 24px;
+}
+
+.card {
+    width: min(520px, 92vw);
+    background: var(--card);
+    border-radius: 22px;
+    box-shadow: var(--shadow);
+    padding: 26px 22px 22px;
+    text-align: center;
+    position: relative;
+    overflow: hidden;
+}
+
+.emoji {
+    font-size: 48px;
+    margin-bottom: 10px;
+}
+
+h1 {
+    margin: 0 0 10px;
+    font-size: 32px;
+    letter-spacing: -0.02em;
+}
+
+.msg {
+    margin: 0 auto 18px;
+    line-height: 1.35;
+    color: var(--muted);
+    font-size: 16px;
+}
+
+.lol {
+    font-style: italic;
+}
+
+.buttons {
+    position: relative;
+    height: 110px;
+    /* gives space for runaway "maybe" */
+    display: grid;
+    place-items: center;
+    gap: 12px;
+}
+
+.btn {
+    border: 0;
+    border-radius: 14px;
+    padding: 12px 18px;
+    font-size: 16px;
+    cursor: pointer;
+    transition: transform 180ms ease, filter 180ms ease, opacity 180ms ease;
+    user-select: none;
+}
+
+.btn:hover {
+    filter: brightness(1.03);
+}
+
+.yes {
+    background: #1f8f5a;
+    color: white;
+    font-weight: 650;
+    transform-origin: center;
+}
+
+.yes:hover {
+    transform: scale(3.5);
+}
+
+.no {
+    background: #e9eceb;
+    color: #6b7a74;
+    cursor: not-allowed;
+    opacity: 0.75;
+}
+
+.maybe {
+    background: #f3f6f5;
+    color: #2f3f39;
+    position: absolute;
+    /* so we can move it */
+    left: 50%;
+    top: 68%;
+    transform: translate(-50%, -50%);
+}
+
+.hidden {
+    display: none;
+}
+
+.result {
+    margin-top: 18px;
+    padding-top: 16px;
+    border-top: 1px solid rgba(0, 0, 0, 0.08);
+}
+
+.result h2 {
+    margin: 0 0 6px;
+    font-size: 26px;
+}
+
+.sub {
+    margin: 0 0 12px;
+    color: var(--muted);
+}
+
+.gif {
+    width: min(420px, 86vw);
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+    margin: 6px auto 14px;
+    display: block;
+}
+
+.slideshow {
+    width: 100%;
+    display: grid;
+    gap: 10px;
+    justify-items: center;
+}
+
+.slide {
+    width: min(420px, 86vw);
+    height: 280px;
+    object-fit: cover;
+    border-radius: 16px;
+    box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
+}
+
+.dots {
+    display: flex;
+    gap: 6px;
+    justify-content: center;
+}
+
+.dot {
+    width: 8px;
+    height: 8px;
+    border-radius: 999px;
+    background: rgba(0, 0, 0, 0.25);
+}
+
+.dot.active {
+    background: rgba(0, 0, 0, 0.6);
+}
