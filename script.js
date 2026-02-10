@@ -10,10 +10,10 @@ const dotsEl = document.getElementById("dots");
 
 // ---- CONFIG: put your photos in /assets and rename here ----
 const photos = [
-  "./assets/photo1.jpg",
-  "./assets/photo2.jpg",
-  "./assets/photo3.jpg",
-  "./assets/photo4.jpg",
+  "./assets/dancing_office.gif",
+  "./assets/thumbs_up.gif",
+  "./assets/shaq.gif",
+  "./assets/much_better.gif",
 ];
 
 let slideIndex = 0;
