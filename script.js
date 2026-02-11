@@ -7,8 +7,9 @@ const card = document.getElementById("card");
 
 const slideImg = document.getElementById("slideImg");
 const dotsEl = document.getElementById("dots");
+const meImg = document.getElementById("gif");
 
-// ---- CONFIG: your gifs/photos ----
+// Your slideshow gifs/images
 const photos = [
   "./assets/dancing_office.gif",
   "./assets/thumbs_up.gif",
@@ -16,69 +17,35 @@ const photos = [
   "./assets/much_better.gif",
 ];
 
+// What to show if she clicks "No"
+const noImage = "./assets/f_u.png"; // <- change filename to whatever you have
+
 let slideIndex = 0;
 let slideTimer = null;
 
 /* ---------------------------
    ARM TRICKS ONLY AFTER FIRST CLICK
+   IMPORTANT: use capture so it runs even if button click stops propagation
 ---------------------------- */
 let armed = false;
 
 function armTricksOnce() {
   if (armed) return;
   armed = true;
-
-  // Start NO disable logic (4s OR first mouse movement)
-  startNoDisableLogic();
-
-  // Start MAYBE runaway logic
   startMaybeRunawayLogic();
 }
 
-window.addEventListener("click", armTricksOnce, { once: true });
-
-/* ---------------------------
-   NO BUTTON
-   - Looks normal at first
-   - After 4s OR first mouse move (after arming): disable + strikethrough
-   - Never does anything if clicked
----------------------------- */
-let noDisabled = false;
-
-function disableNo() {
-  if (noDisabled) return;
-  noDisabled = true;
-  noBtn.classList.add("is-disabled");
-  noBtn.disabled = true;
-}
-
-// Never do anything when clicked (even before disabled)
-noBtn.addEventListener("click", (e) => {
-  e.preventDefault();
-  e.stopPropagation();
-});
-
-function startNoDisableLogic() {
-  // After 4 seconds
-  setTimeout(disableNo, 4000);
-
-  // Or on first mouse move AFTER arming
-  function onFirstMove() {
-    disableNo();
-  }
-  window.addEventListener("mousemove", onFirstMove, { once: true });
-}
+// Capture phase ensures this fires BEFORE any stopPropagation in button handlers
+window.addEventListener("click", armTricksOnce, { once: true, capture: true });
 
 /* ---------------------------
    MAYBE BUTTON
-   - Only runs away after first click (arming)
-   - Can move anywhere on screen (CSS should be position: fixed)
-   - Activates when cursor is near the button cluster
-   - Stays right next to cursor with a small offset, then escapes if too close
+   - Starts inline (normal layout)
+   - After arming + mouse gets near button cluster: becomes fixed + follows cursor
 ---------------------------- */
 maybeBtn.addEventListener("click", (e) => {
   e.preventDefault();
-  e.stopPropagation();
+  e.stopPropagation(); // keep it non-clickable if you want
 });
 
 function clamp(n, min, max) {
@@ -87,7 +54,7 @@ function clamp(n, min, max) {
 
 function isCursorNearButtonArea(mouseX, mouseY) {
   const area = buttons.getBoundingClientRect();
-  const padding = 120; // more sensitive trigger
+  const padding = 120;
 
   return (
     mouseX >= area.left - padding &&
@@ -97,74 +64,108 @@ function isCursorNearButtonArea(mouseX, mouseY) {
   );
 }
 
-function moveMaybeNearCursor(mouseX, mouseY) {
-  const btnRect = maybeBtn.getBoundingClientRect();
+let maybeFloating = false;
 
-  // Right next to cursor
-  const offsetX = 10;
-  const offsetY = 10;
+// current (animated) position
+let mx = 0, my = 0;
 
-  let targetLeft = mouseX + offsetX;
-  let targetTop = mouseY + offsetY;
+// target position
+let tx = 0, ty = 0;
 
-  // Escape if cursor gets too close
-  const centerX = btnRect.left + btnRect.width / 2;
-  const centerY = btnRect.top + btnRect.height / 2;
-  const dx = centerX - mouseX;
-  const dy = centerY - mouseY;
+let rafId = null;
+
+function startMaybeRunawayLogic() {
+  window.addEventListener(
+    "mousemove",
+    (e) => {
+      if (!isCursorNearButtonArea(e.clientX, e.clientY)) return;
+
+      if (!maybeFloating) {
+        maybeFloating = true;
+        maybeBtn.classList.add("floating");
+
+        tx = e.clientX + 12;
+        ty = e.clientY + 12;
+        mx = tx;
+        my = ty;
+
+        maybeBtn.style.transform = `translate3d(${mx}px, ${my}px, 0)`;
+
+        if (!rafId) rafId = requestAnimationFrame(tick);
+        return;
+      }
+
+      setTargetNearCursor(e.clientX, e.clientY);
+    },
+    { passive: true }
+  );
+}
+
+function setTargetNearCursor(mouseX, mouseY) {
+  const offsetX = 12;
+  const offsetY = 12;
+
+  const dx = mx - mouseX;
+  const dy = my - mouseY;
   const dist = Math.hypot(dx, dy);
 
-  if (dist < 85) {
+  let px = mouseX + offsetX;
+  let py = mouseY + offsetY;
+
+  if (dist < 90) {
     const push = 140;
     const ux = dx / (dist || 1);
     const uy = dy / (dist || 1);
-    targetLeft += ux * push;
-    targetTop += uy * push;
+    px += ux * push;
+    py += uy * push;
   }
 
-  // Clamp to viewport
-  targetLeft = clamp(targetLeft, 8, window.innerWidth - btnRect.width - 8);
-  targetTop = clamp(targetTop, 8, window.innerHeight - btnRect.height - 8);
+  const rect = maybeBtn.getBoundingClientRect();
+  const w = rect.width;
+  const h = rect.height;
 
-  maybeBtn.style.left = `${targetLeft}px`;
-  maybeBtn.style.top = `${targetTop}px`;
-  maybeBtn.style.transform = "translate(0, 0)";
+  tx = clamp(px, 8, window.innerWidth - w - 8);
+  ty = clamp(py, 8, window.innerHeight - h - 8);
 }
 
-let maybeFloating = false;
+function tick() {
+  const ease = 0.18; // increase for snappier, decrease for smoother
 
-function startMaybeRunawayLogic() {
-  function onMouseMove(e) {
+  mx += (tx - mx) * ease;
+  my += (ty - my) * ease;
 
-    if (!isCursorNearButtonArea(e.clientX, e.clientY)) return;
+  maybeBtn.style.transform = `translate3d(${mx}px, ${my}px, 0)`;
 
-    // First time it activates → detach from layout
-    if (!maybeFloating) {
-      maybeFloating = true;
-      maybeBtn.classList.add("floating");
-
-      // Prevent jump
-      maybeBtn.style.left = `${e.clientX + 10}px`;
-      maybeBtn.style.top = `${e.clientY + 10}px`;
-      maybeBtn.style.transform = "translate(0, 0)";
-    }
-
-    moveMaybeNearCursor(e.clientX, e.clientY);
-  }
-
-  window.addEventListener("mousemove", onMouseMove);
+  rafId = requestAnimationFrame(tick);
 }
-
 
 /* ---------------------------
-   YES FLOW
+   HELPERS to show result area
 ---------------------------- */
-yesBtn.addEventListener("click", () => {
-  // hide buttons and show result section
+function showResultWithSingleImage(src, titleText, subtitleText) {
+  buttons.classList.add("hidden");
+  result.classList.remove("hidden");
+  meImg.classList.add("hidden");
+
+  if (slideTimer) clearInterval(slideTimer);
+  dotsEl.innerHTML = "";
+  slideImg.src = src;
+
+  const h2 = result.querySelector("h2");
+  const sub = result.querySelector(".sub");
+  if (h2 && titleText) h2.textContent = titleText;
+  if (sub && subtitleText) sub.textContent = subtitleText;
+
+  card.animate(
+    [{ transform: "translateY(0)" }, { transform: "translateY(-6px)" }, { transform: "translateY(0)" }],
+    { duration: 420, easing: "ease-out" }
+  );
+}
+
+function showResultWithSlideshow() {
   buttons.classList.add("hidden");
   result.classList.remove("hidden");
 
-  // build dots
   dotsEl.innerHTML = "";
   photos.forEach((_, i) => {
     const d = document.createElement("div");
@@ -175,7 +176,6 @@ yesBtn.addEventListener("click", () => {
   slideIndex = 0;
   slideImg.src = photos[slideIndex];
 
-  // start slideshow
   if (slideTimer) clearInterval(slideTimer);
   slideTimer = setInterval(() => {
     slideIndex = (slideIndex + 1) % photos.length;
@@ -186,13 +186,30 @@ yesBtn.addEventListener("click", () => {
     });
   }, 2000);
 
-  // cute little card bounce
   card.animate(
-    [
-      { transform: "translateY(0)" },
-      { transform: "translateY(-6px)" },
-      { transform: "translateY(0)" },
-    ],
+    [{ transform: "translateY(0)" }, { transform: "translateY(-6px)" }, { transform: "translateY(0)" }],
     { duration: 420, easing: "ease-out" }
+  );
+}
+
+/* ---------------------------
+   YES / NO CLICKS
+---------------------------- */
+yesBtn.addEventListener("click", (e) => {
+  // allow arming even if you later add stopPropagation anywhere
+  armTricksOnce();
+  showResultWithSlideshow();
+});
+
+noBtn.addEventListener("click", (e) => {
+  // IMPORTANT: do NOT stop propagation (but even if you did, capture arming covers it)
+  e.preventDefault();
+
+  armTricksOnce();
+
+  showResultWithSingleImage(
+    noImage,
+    "Ouch 😭",
+    "Okay cool...Right back at ya. I’ll pretend I didn’t see that😤😤"
   );
 });

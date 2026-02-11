@@ -130,15 +130,7 @@ h1 {
 
 .no {
     background: #e9eceb;
-    /* color: #6b7a74; */
-    cursor: not-allowed;
-}
-
-.no.is-disabled {
-    opacity: 0.55;
-    cursor: not-allowed;
-    text-decoration: line-through;
-    text-decoration-thickness: 2px;
+    opacity: 0.85;
 }
 
 .maybe {
@@ -151,8 +143,9 @@ h1 {
     position: fixed;
     left: 0;
     top: 0;
-    transform: translate(0, 0);
+    transform: translate3d(0, 0, 0);
     z-index: 9999;
+    will-change: transform;
 }
 
 /* ---------- RESULT SECTION ---------- */
@@ -182,7 +175,7 @@ h1 {
     border-radius: 16px;
     box-shadow: 0 10px 30px rgba(0, 0, 0, 0.12);
     margin: 6px auto 14px;
-    display: block;
+    /* display: block; */
 }
 
 /* ---------- SLIDESHOW ---------- */
